@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Public Sans Variable", ui-sans-serif, sans-serif;
+
+  --color-ink: #14213d;
+  --color-ink-soft: #4a556e;
+  --color-ink-faint: #8a93a6;
+  --color-paper: #f6f7f9;
+  --color-line: #e3e6ec;
+  --color-line-strong: #cdd2dc;
+
+  --color-brand-50: #eef8f3;
+  --color-brand-100: #e3f4ec;
+  --color-brand-200: #bfe5d3;
+  --color-brand-500: #13896b;
+  --color-brand-600: #0e6b53;
+  --color-brand-700: #0b5442;
+  --color-brand-800: #083d30;
+
+  --color-due: #b86a00;
+  --color-due-soft: #fdf3e3;
+  --color-late: #b4233c;
+  --color-late-soft: #fcebee;
+  --color-info: #2f5bd3;
+  --color-info-soft: #eaf0fd;
+
+  --radius-panel: 10px;
+  --radius-field: 7px;
+
+  --animate-toast-in: toast-in 180ms ease-out;
+  --animate-sheet-in: sheet-in 200ms ease-out;
+  --animate-drawer-in: drawer-in 220ms ease-out;
+  --animate-fade-in: fade-in 150ms ease-out;
+}
+
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-in { from { transform: translateY(12px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@layer base {
+  html { color: var(--color-ink); background: var(--color-paper); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-feature-settings: "tnum" 0; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  ::selection { background: var(--color-brand-200); }
+}
+
+@utility num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
