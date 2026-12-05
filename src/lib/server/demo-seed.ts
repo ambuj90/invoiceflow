@@ -22,7 +22,7 @@ import {
   User,
 } from "@/models";
 import { STARTER_TAX_RATES } from "./onboarding";
-import { DEMO_EMAIL, DEMO_PASSWORD } from "./demo";
+import { DEMO_NAME, DEMO_EMAIL, DEMO_PASSWORD } from "./demo";
 
 const EMPTY_EMAIL = "fresh@invoiceflow.app";
 
@@ -122,7 +122,7 @@ export async function seedDemoData() {
 
   // Demo business
   const business = await Business.create(BUSINESS);
-  const user = await User.create({ name: "Nikhil Desai", email: DEMO_EMAIL, passwordHash, business: business._id });
+  const user = await User.create({ name: DEMO_NAME, email: DEMO_EMAIL, passwordHash, business: business._id });
   business.owner = user._id;
   await business.save();
 

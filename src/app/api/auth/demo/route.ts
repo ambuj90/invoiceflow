@@ -1,7 +1,7 @@
 import { open, ApiError } from "@/lib/api";
 import { startSession } from "@/lib/auth/session";
 import { User } from "@/models";
-import { DEMO_EMAIL, demoLoginEnabled } from "@/lib/server/demo";
+import { DEMO_EMAIL, DEMO_NAME, demoLoginEnabled } from "@/lib/server/demo";
 import { seedDemoData } from "@/lib/server/demo-seed";
 
 // Loading the demo data the first time can take a little while.
@@ -24,6 +24,11 @@ export const POST = open(async () => {
     await seeding;
     user = await User.findOne({ email: DEMO_EMAIL });
     if (!user) throw new ApiError(500, "Couldn't create the demo data. Try again.");
+  }
+  // Keep the demo account's display name in step with DEMO_NAME on existing databases.
+  if (user.name !== DEMO_NAME) {
+    user.name = DEMO_NAME;
+    await user.save();
   }
   await startSession({ id: String(user._id), businessId: String(user.business), sessionVersion: user.sessionVersion ?? 0 });
   return { ok: true };
