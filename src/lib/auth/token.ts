@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 
 export const SESSION_COOKIE = "if_session";
@@ -9,12 +10,27 @@ export interface SessionClaims {
   sv: number; // session version
 }
 
+let cachedKey: Uint8Array | null = null;
+
+/**
+ * Key used to sign session cookies. Uses AUTH_SECRET when set. Otherwise it is
+ * derived from MONGODB_URI (which is already a server-only secret) with
+ * HMAC-SHA256, so a deployment works with just the database connection.
+ * Setting AUTH_SECRET is still recommended: it lets you rotate sessions
+ * without changing the database password.
+ */
 function secretKey(): Uint8Array {
+  if (cachedKey) return cachedKey;
   const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error("AUTH_SECRET must be set to a random string of at least 32 characters.");
+  if (secret) {
+    if (secret.length < 32) throw new Error("AUTH_SECRET must be at least 32 characters long.");
+    cachedKey = new TextEncoder().encode(secret);
+  } else if (process.env.MONGODB_URI) {
+    cachedKey = new Uint8Array(createHmac("sha256", process.env.MONGODB_URI).update("invoiceflow:session-key:v1").digest());
+  } else {
+    throw new Error("Set AUTH_SECRET (or at least MONGODB_URI) to sign sessions.");
   }
-  return new TextEncoder().encode(secret);
+  return cachedKey;
 }
 
 export async function signSession(claims: SessionClaims): Promise<string> {

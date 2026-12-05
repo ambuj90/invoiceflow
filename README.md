@@ -116,9 +116,9 @@ npm run dev                   # http://localhost:3000
 | --- | --- | --- |
 | `MONGODB_URI` | yes | MongoDB connection string |
 | `MONGODB_DB` | no | Database name, if it isn't in the URI |
-| `AUTH_SECRET` | yes | At least 32 random characters. Generate with `openssl rand -base64 48` |
-| `APP_URL` | yes in production | Public base URL, used in share and reset links |
-| `DEMO_LOGIN_ENABLED` | no | `true` shows "Open the demo" on the sign-in page. Keep `false` in production |
+| `AUTH_SECRET` | recommended | At least 32 random characters (`openssl rand -base64 48`). If unset, a key is derived from `MONGODB_URI` |
+| `APP_URL` | no | Public base URL for share and reset links. Defaults to the address the request came in on |
+| `DEMO_LOGIN_ENABLED` | no | `true` shows "Open the demo" on the sign-in page; the first click loads the demo data. Use `false` for a real business |
 
 Never commit `.env.local`. Only `.env.example` belongs in git.
 
@@ -136,7 +136,7 @@ Mongoose builds the indexes when the app first connects, and `npm run seed` sync
 
 ### Demo accounts
 
-`npm run seed` creates two fictional accounts (and replaces them if they already exist; other users are never touched):
+`npm run seed` (or the first click on "Open the demo" when `DEMO_LOGIN_ENABLED=true`) creates two fictional accounts (and replaces them if they already exist; other users are never touched):
 
 | Email | Password | Contents |
 | --- | --- | --- |
@@ -161,9 +161,10 @@ All demo names, addresses, tax numbers and figures are invented.
 ## Deploying to Vercel + MongoDB Atlas
 
 1. Push the repository to GitHub and import it in Vercel. The framework preset is detected automatically.
-2. Add `MONGODB_URI`, `AUTH_SECRET` and `APP_URL` (your Vercel domain) under Project → Settings → Environment Variables. Leave `DEMO_LOGIN_ENABLED` unset or `false`.
+2. Connect a database. The quickest way is Vercel's **MongoDB Atlas** integration (Project → Storage), which creates a free cluster and sets `MONGODB_URI` for you. Or create a cluster on Atlas yourself and add `MONGODB_URI` under Project → Settings → Environment Variables.
+   Add `AUTH_SECRET` too (recommended), and `DEMO_LOGIN_ENABLED=true` if you want the public demo.
 3. Deploy. PDF routes run on the Node.js runtime and bundle the fonts from `public/fonts` (see `outputFileTracingIncludes` in `next.config.ts`).
-4. Optionally run `npm run seed` once from your machine with the production `MONGODB_URI` to load demo data.
+4. With `DEMO_LOGIN_ENABLED=true`, the first click on "Open the demo" loads the demo data. You can also run `npm run seed` from your machine with the production `MONGODB_URI`.
 
 Production notes:
 - The MongoDB connection is cached across serverless invocations (`src/lib/db.ts`).

@@ -2,12 +2,29 @@ import { open, ApiError } from "@/lib/api";
 import { startSession } from "@/lib/auth/session";
 import { User } from "@/models";
 import { DEMO_EMAIL, demoLoginEnabled } from "@/lib/server/demo";
+import { seedDemoData } from "@/lib/server/demo-seed";
 
-/** One-click sign-in to the seeded demo account. Disabled unless DEMO_LOGIN_ENABLED=true. */
+// Loading the demo data the first time can take a little while.
+export const maxDuration = 60;
+
+let seeding: Promise<unknown> | null = null;
+
+/**
+ * One-click sign-in to the fictional demo account. Disabled unless
+ * DEMO_LOGIN_ENABLED=true. If the demo data isn't in the database yet, it is
+ * created on the first click.
+ */
 export const POST = open(async () => {
   if (!demoLoginEnabled()) throw new ApiError(404, "Demo sign-in is turned off");
-  const user = await User.findOne({ email: DEMO_EMAIL });
-  if (!user) throw new ApiError(404, "Demo data isn't loaded yet. Run `npm run seed` first.");
+  let user = await User.findOne({ email: DEMO_EMAIL });
+  if (!user) {
+    seeding ??= seedDemoData().finally(() => {
+      seeding = null;
+    });
+    await seeding;
+    user = await User.findOne({ email: DEMO_EMAIL });
+    if (!user) throw new ApiError(500, "Couldn't create the demo data. Try again.");
+  }
   await startSession({ id: String(user._id), businessId: String(user.business), sessionVersion: user.sessionVersion ?? 0 });
   return { ok: true };
 });
