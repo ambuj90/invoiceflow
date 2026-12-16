@@ -4,7 +4,7 @@ Invoicing for freelancers and small businesses. Create GST-ready invoices and es
 
 Built with Next.js, TypeScript, Tailwind CSS and MongoDB.
 
-**Live demo:** [invoiceflow-gold-sigma.vercel.app](https://invoiceflow-gold-sigma.vercel.app/) (use "Open the demo")  
+**Live demo:** [invoiceflow.ambujsharma.com](https://invoiceflow.ambujsharma.com/) (use "Open the demo")  
 **Video walkthrough:** [Build a Real Full-Stack App with AI (Claude): Part 1](https://www.youtube.com/watch?v=9U54mJzQKuk)  
 **Build write-up:** [How I built InvoiceFlow with Claude](https://ambujsharma.com/blog/build-full-stack-app-with-claude-invoiceflow/)  
 **Case study:** [InvoiceFlow on ambujsharma.com](https://ambujsharma.com/work/invoiceflow-invoice-management-software/)
