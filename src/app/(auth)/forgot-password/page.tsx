@@ -10,22 +10,41 @@ import { forgotSchema } from "@/lib/validation";
 import { api, ClientError } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 type Values = z.input<typeof forgotSchema>;
 
 export default function ForgotPasswordPage() {
-  const [sent, setSent] = useState<{ devLink?: string } | null>(null);
+  const [sent, setSent] = useState<{ devLink?: string; mailOff?: boolean } | null>(null);
   const [formError, setFormError] = useState("");
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(forgotSchema) });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError("");
     try {
-      setSent(await api<{ devLink?: string }>("/api/auth/forgot", { body: values }));
+      setSent(await api<{ devLink?: string; mailOff?: boolean }>("/api/auth/forgot", { body: values }));
     } catch (err) {
       setFormError(err instanceof ClientError ? err.message : "Couldn't send the link. Try again.");
     }
   });
+
+  if (sent?.mailOff) {
+    return (
+      <div>
+        <h1 className="text-[1.75rem] font-semibold">Ask us to reset it</h1>
+        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+          Automatic reset emails aren&apos;t set up yet. Write to{" "}
+          <a href={`mailto:${CONTACT_EMAIL}?subject=InvoiceFlow%20password%20reset`} className="font-semibold text-brand-600 underline">
+            {CONTACT_EMAIL}
+          </a>{" "}
+          from the email you sign in with.
+        </p>
+        <Link href="/login" className="mt-8 inline-block text-sm font-semibold text-brand-600 hover:underline">
+          Back to sign in
+        </Link>
+      </div>
+    );
+  }
 
   if (sent) {
     return (

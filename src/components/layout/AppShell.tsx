@@ -21,6 +21,7 @@ import { Modal } from "@/components/ui/overlay";
 import { fetcher, api } from "@/lib/client/api";
 import type { SessionUser } from "@/lib/client/types";
 import { cn } from "@/lib/cn";
+import { isDemoEmail } from "@/lib/demo-email";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -51,9 +52,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const user = data?.user;
 
-  async function signOut() {
+  async function signOut(to = "/login") {
     await api("/api/auth/logout", { method: "POST" });
-    router.replace("/login");
+    router.replace(to);
     router.refresh();
   }
 
@@ -103,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="truncate text-sm font-semibold">{user?.name ?? " "}</p>
               <p className="truncate text-xs text-ink-faint">{user?.email ?? " "}</p>
             </div>
-            <button onClick={signOut} className="rounded-md p-1.5 text-ink-faint hover:bg-ink/5 hover:text-ink" aria-label="Sign out" title="Sign out">
+            <button onClick={() => signOut()} className="rounded-md p-1.5 text-ink-faint hover:bg-ink/5 hover:text-ink" aria-label="Sign out" title="Sign out">
               <LogOut className="size-4" />
             </button>
           </div>
@@ -120,7 +121,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         </span>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">{children}</main>
+      <main className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
+        {isDemoEmail(user?.email) && (
+          <p role="note" className="mb-5 rounded-panel bg-due-soft px-4 py-3 text-sm text-due">
+            This is a demo with made-up data. It is deleted after a day, so don&apos;t keep real bills here.{" "}
+            <button onClick={() => signOut("/register")} className="font-semibold underline">
+              Create your own account
+            </button>
+          </p>
+        )}
+        {children}
+      </main>
 
       {/* Mobile bottom navigation */}
       <nav
@@ -156,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {label}
             </Link>
           ))}
-          <button onClick={signOut} className="flex items-center gap-3 rounded-field px-3 py-3 text-left text-[0.9375rem] font-medium text-late hover:bg-late-soft">
+          <button onClick={() => signOut()} className="flex items-center gap-3 rounded-field px-3 py-3 text-left text-[0.9375rem] font-medium text-late hover:bg-late-soft">
             <LogOut className="size-5" aria-hidden />
             Sign out
           </button>

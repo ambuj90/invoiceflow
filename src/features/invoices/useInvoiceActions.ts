@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 import { api, ClientError, openPdf } from "@/lib/client/api";
 import { useUi } from "@/components/ui/toast";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 interface Target {
   id: string;
   number: string;
-  billTo?: { name?: string; email?: string };
+  billTo?: { name?: string; email?: string; phone?: string };
 }
 
 /** Invoice actions shared by the list and the detail page. `refresh` reloads whatever data the caller shows. */
@@ -77,6 +78,25 @@ export function useInvoiceActions(refresh: () => void) {
         refresh();
       } catch (err) {
         fail(err, "Couldn't send the invoice");
+      }
+    },
+
+    /** Creates the share link, marks the invoice sent and opens WhatsApp with a ready message. */
+    async whatsapp(inv: Target) {
+      // Opened before the request, or the browser treats it as a pop-up and blocks it.
+      const tab = window.open("", "_blank");
+      if (tab) tab.opener = null;
+      try {
+        const { url } = await api<{ url: string }>(`/api/invoices/${inv.id}/send`, { method: "POST" });
+        const name = inv.billTo?.name ? ` ${inv.billTo.name}` : "";
+        const link = whatsappUrl(`Hello${name}, here is invoice ${inv.number}. You can view it and download the PDF here:\n${url}`, inv.billTo?.phone);
+        if (tab) tab.location.href = link;
+        else window.location.href = link;
+        toast(`${inv.number} marked as sent. Press send in WhatsApp.`);
+        refresh();
+      } catch (err) {
+        tab?.close();
+        fail(err, "Couldn't open WhatsApp");
       }
     },
 

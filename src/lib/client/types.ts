@@ -42,6 +42,7 @@ export interface ProductRow {
   sku: string;
   description: string;
   unit: string;
+  hsn: string;
   price: number;
   taxRateId: string;
   category: string;
@@ -82,6 +83,7 @@ export interface DocItem {
   description: string;
   quantity: number;
   unit: string;
+  hsn: string;
   unitPrice: number;
   discountType: "percent" | "amount";
   discountValue: number;

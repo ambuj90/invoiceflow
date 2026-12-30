@@ -3,16 +3,19 @@ import { forgotSchema } from "@/lib/validation";
 import { createResetToken } from "@/lib/auth/password";
 import { User } from "@/models";
 import { logActivity } from "@/lib/activity";
+import { mailEnabled, sendMail } from "@/lib/server/mail";
 
 const RESET_MINUTES = 30;
 
 /**
  * Always answers the same way so the form can't be used to discover which
- * emails have accounts. No email provider is wired up yet: the reset link is
- * written to the server log, and returned in the response in development.
+ * emails have accounts. In development the link is returned in the response;
+ * in production it is only ever emailed, never logged.
  */
 export const POST = open(async (req) => {
   const { email } = await parseBody(req, forgotSchema);
+  const dev = process.env.NODE_ENV !== "production";
+  if (!dev && !mailEnabled()) return { ok: true, mailOff: true };
   const user = await User.findOne({ email: email.toLowerCase() });
   let devLink: string | undefined;
 
@@ -23,8 +26,14 @@ export const POST = open(async (req) => {
     await user.save();
     const base = process.env.APP_URL || new URL(req.url).origin;
     const link = `${base}/reset-password?token=${token}`;
-    console.info(`[auth] password reset link for ${user.email}: ${link}`);
-    if (process.env.NODE_ENV !== "production") devLink = link;
+    if (dev) devLink = link;
+    if (mailEnabled()) {
+      await sendMail(
+        user.email,
+        "Reset your InvoiceFlow password",
+        `Open this link to choose a new password. It works for ${RESET_MINUTES} minutes.\n\n${link}\n\nIf you didn't ask for this, ignore this email.`,
+      ).catch((err) => console.error("[auth] reset email failed:", err instanceof Error ? err.message : err));
+    }
     await logActivity({
       businessId: String(user.business),
       userId: String(user._id),

@@ -3,6 +3,7 @@ import { loginSchema } from "@/lib/validation";
 import { verifyPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
 import { User } from "@/models";
+import { SEEDED_EMAILS } from "@/lib/server/demo";
 import { logActivity } from "@/lib/activity";
 
 const MAX_ATTEMPTS = 5;
@@ -12,7 +13,8 @@ export const POST = open(async (req) => {
   const { email, password } = await parseBody(req, loginSchema);
   const user = await User.findOne({ email: email.toLowerCase() }).select("+passwordHash +failedLogins +lockUntil");
   const invalid = new ApiError(401, "Email or password is incorrect");
-  if (!user) throw invalid;
+  // The seeded accounts have a published password, so it only works in development.
+  if (!user || (process.env.NODE_ENV === "production" && SEEDED_EMAILS.includes(user.email))) throw invalid;
 
   if (user.lockUntil && user.lockUntil > new Date()) {
     throw new ApiError(429, "Too many failed attempts. Try again in a few minutes or reset your password.");

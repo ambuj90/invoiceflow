@@ -62,6 +62,14 @@ export const customerSchema = z.object({
 });
 export type CustomerInput = z.input<typeof customerSchema>;
 
+/** HSN code for goods or SAC for services: 2 to 8 digits. */
+const hsnCode = z
+  .string()
+  .trim()
+  .regex(/^(\d{2,8})?$/, "Use 2 to 8 digits")
+  .optional()
+  .default("");
+
 /* -------------------------------- products -------------------------------- */
 
 export const productSchema = z.object({
@@ -69,6 +77,7 @@ export const productSchema = z.object({
   sku: optionalText(40),
   description: optionalText(500),
   unit: optionalText(20),
+  hsn: hsnCode,
   price: money,
   taxRateId: z.string().max(40).optional().default(""),
   category: optionalText(60),
@@ -122,6 +131,7 @@ export const lineItemSchema = z.object({
   description: optionalText(1000),
   quantity: z.number({ error: "Enter a quantity" }).finite().gt(0, "Must be more than 0").max(1_000_000),
   unit: optionalText(20),
+  hsn: hsnCode,
   unitPrice: money,
   discountType: z.enum(["percent", "amount"]),
   discountValue: z.number({ error: "Enter a number" }).finite().min(0).max(1_000_000_000),

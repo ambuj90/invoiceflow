@@ -21,7 +21,7 @@ function ProductForm({ product, settings, categories, onSaved, onCancel }: { pro
   const { toast } = useUi();
   const { register, handleSubmit, setError, formState } = useForm<ProductInput>({
     resolver: zodResolver(productSchema),
-    defaultValues: product ?? { name: "", sku: "", description: "", unit: "", price: 0, taxRateId: settings?.settings.defaultTaxRateId ?? "", category: "" },
+    defaultValues: product ?? { name: "", sku: "", description: "", unit: "", hsn: "", price: 0, taxRateId: settings?.settings.defaultTaxRateId ?? "", category: "" },
   });
   const e = formState.errors;
   const onSubmit = handleSubmit(async (values) => {
@@ -46,6 +46,7 @@ function ProductForm({ product, settings, categories, onSaved, onCancel }: { pro
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Price" type="number" step="0.01" min="0" inputMode="decimal" className="num" error={e.price?.message} {...register("price", { valueAsNumber: true })} />
         <TextField label="Unit" optional placeholder="hrs, pcs, month" error={e.unit?.message} {...register("unit")} />
+        <TextField label="HSN/SAC" optional placeholder="e.g. 9983" inputMode="numeric" error={e.hsn?.message} {...register("hsn")} />
         <Field label="Tax" htmlFor="p-tax">
           <Select id="p-tax" {...register("taxRateId")}>
             <option value="">No tax</option>

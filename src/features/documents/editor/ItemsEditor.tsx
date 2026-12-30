@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import type { DocForm } from "./types";
 
 export function blankItem(taxRateId = ""): DocItem {
-  return { productId: "", name: "", description: "", quantity: 1, unit: "", unitPrice: 0, discountType: "percent", discountValue: 0, taxRateId };
+  return { productId: "", name: "", description: "", quantity: 1, unit: "", hsn: "", unitPrice: 0, discountType: "percent", discountValue: 0, taxRateId };
 }
 
 const label = "mb-1 block text-xs font-medium text-ink-soft";
@@ -45,6 +45,7 @@ export function ItemsEditor({
     setValue(`items.${index}.name`, p.name, { shouldDirty: true, shouldValidate: true });
     setValue(`items.${index}.description`, p.description, { shouldDirty: true });
     setValue(`items.${index}.unit`, p.unit, { shouldDirty: true });
+    setValue(`items.${index}.hsn`, p.hsn ?? "", { shouldDirty: true });
     setValue(`items.${index}.unitPrice`, p.price, { shouldDirty: true, shouldValidate: true });
     if (taxRates.some((t) => t.id === p.taxRateId)) setValue(`items.${index}.taxRateId`, p.taxRateId, { shouldDirty: true });
   }
@@ -108,6 +109,13 @@ export function ItemsEditor({
                   Description <span className="font-normal text-ink-faint">(optional)</span>
                 </label>
                 <Textarea id={`item-${index}-desc`} rows={1} className="min-h-10" {...register(`items.${index}.description`)} />
+              </div>
+              <div className="sm:max-w-60">
+                <label className={label} htmlFor={`item-${index}-hsn`}>
+                  HSN/SAC <span className="font-normal text-ink-faint">(optional)</span>
+                </label>
+                <Input id={`item-${index}-hsn`} inputMode="numeric" placeholder="e.g. 9983" className="num" aria-invalid={err?.hsn ? true : undefined} {...register(`items.${index}.hsn`)} />
+                {err?.hsn && <p className="mt-1 text-xs text-late">{err.hsn.message}</p>}
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-[0.8fr_0.7fr_1.2fr]">
                 <div>

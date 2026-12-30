@@ -99,6 +99,7 @@ export async function buildDocument(businessId: string, input: DocumentPayload, 
     description: item.description,
     quantity: item.quantity,
     unit: item.unit,
+    hsn: item.hsn,
     unitPrice: item.unitPrice,
     discountType: item.discountType,
     discountValue: item.discountValue,
@@ -134,6 +135,7 @@ export interface ItemRow {
   description: string;
   quantity: number;
   unit: string;
+  hsn: string;
   unitPrice: number;
   discountType: "percent" | "amount";
   discountValue: number;
@@ -150,6 +152,7 @@ export async function loadItems(businessId: string, documentId: Types.ObjectId |
     description: i.description ?? "",
     quantity: i.quantity,
     unit: i.unit ?? "",
+    hsn: i.hsn ?? "",
     unitPrice: i.unitPrice,
     discountType: (i.discountType ?? "percent") as "percent" | "amount",
     discountValue: i.discountValue ?? 0,
