@@ -23,6 +23,7 @@ import { ActivityList } from "@/features/documents/ActivityList";
 import { docToSource } from "@/features/documents/toSource";
 import { PaymentForm } from "@/features/payments/PaymentForm";
 import { useInvoiceActions } from "./useInvoiceActions";
+import { KeepDemoBill } from "./KeepDemoBill";
 
 export function InvoiceDetail({ id }: { id: string }) {
   const router = useRouter();
@@ -138,6 +139,7 @@ export function InvoiceDetail({ id }: { id: string }) {
         </div>
       </div>
 
+      <KeepDemoBill inv={inv} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="rounded-panel bg-[#e9ecf1] p-3 sm:p-6">
           <FitPreview>

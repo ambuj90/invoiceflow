@@ -19,6 +19,7 @@ export async function createBusinessWithDefaults(input: {
   email: string;
   passwordHash: string;
   businessName: string;
+  contact?: { phone: string; contactOk: boolean; contactOkAt: Date | null };
 }) {
   const business = await Business.create({ name: input.businessName, email: input.email });
   try {
@@ -27,6 +28,7 @@ export async function createBusinessWithDefaults(input: {
       email: input.email,
       passwordHash: input.passwordHash,
       business: business._id,
+      ...input.contact,
     });
     business.owner = user._id;
     await business.save();

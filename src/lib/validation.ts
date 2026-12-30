@@ -29,12 +29,36 @@ export const passwordSchema = z
   .regex(/[A-Za-z]/, "Include a letter")
   .regex(/\d/, "Include a number");
 
-export const registerSchema = z.object({
-  name: required("Your name", 80),
-  businessName: required("Business name", 120),
-  email: z.email("Enter a valid email address").max(160),
-  password: passwordSchema,
-});
+/** A number WhatsApp can open: 10-digit Indian mobile, or any number with + and country code. */
+const whatsappNumber = z
+  .string()
+  .trim()
+  .max(24, "That number is too long")
+  .refine((v) => {
+    const digits = v.replace(/\D/g, "");
+    if (!v) return true;
+    if (!/^\+?[\d\s()-]+$/.test(v)) return false;
+    return v.startsWith("+") ? digits.length >= 8 && digits.length <= 15 : /^[6-9]\d{9}$/.test(digits);
+  }, "Enter a 10-digit mobile number, or start with + and the country code")
+  .optional()
+  .default("");
+
+const contactShape = { phone: whatsappNumber, contactOk: z.boolean().optional().default(false) };
+const phoneNeedsYes = { message: "Tick the box below so we may use this number, or leave it empty", path: ["phone"] };
+const phoneAllowed = (d: { phone: string; contactOk: boolean }) => !d.phone || d.contactOk;
+
+/** Settings: unticking the box is enough to withdraw, the number is then dropped. */
+export const contactSchema = z.object(contactShape);
+
+export const registerSchema = z
+  .object({
+    ...contactShape,
+    name: required("Your name", 80),
+    businessName: required("Business name", 120),
+    email: z.email("Enter a valid email address").max(160),
+    password: passwordSchema,
+  })
+  .refine(phoneAllowed, phoneNeedsYes);
 
 export const loginSchema = z.object({
   email: z.email("Enter a valid email address"),

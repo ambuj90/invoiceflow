@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import useSWR from "swr";
 import {
   FileText,
   FileSignature,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Menu,
   Package,
@@ -22,6 +23,7 @@ import { fetcher, api } from "@/lib/client/api";
 import type { SessionUser } from "@/lib/client/types";
 import { cn } from "@/lib/cn";
 import { isDemoEmail } from "@/lib/demo-email";
+import { supportLink } from "@/lib/support";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -32,6 +34,10 @@ const NAV = [
   { href: "/products", label: "Products & services", icon: Package },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
+
+const support = supportLink();
+const HELP = { href: support.href, ...(support.whatsapp ? { target: "_blank", rel: "noopener noreferrer" } : {}) };
+const HELP_LABEL = support.whatsapp ? "Stuck? WhatsApp us" : "Stuck? Email us";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -47,15 +53,14 @@ function initials(name: string) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { data } = useSWR<{ user: SessionUser }>("/api/auth/session", fetcher);
   const [moreOpen, setMoreOpen] = useState(false);
   const user = data?.user;
 
   async function signOut(to = "/login") {
     await api("/api/auth/logout", { method: "POST" });
-    router.replace(to);
-    router.refresh();
+    // A full load, so nothing of this account stays in memory for the next one.
+    window.location.assign(to);
   }
 
   return (
@@ -95,6 +100,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
+        <a {...HELP} className="mx-3 mb-3 flex items-center gap-3 rounded-field px-3 py-2 text-sm font-medium text-ink-soft hover:bg-paper hover:text-ink">
+          <LifeBuoy className="size-[1.1rem]" aria-hidden />
+          {HELP_LABEL}
+        </a>
         <div className="border-t border-line p-3">
           <div className="flex items-center gap-3 rounded-field px-2 py-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-xs font-bold text-white">
@@ -167,6 +176,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               {label}
             </Link>
           ))}
+          <a {...HELP} className="flex items-center gap-3 rounded-field px-3 py-3 text-[0.9375rem] font-medium hover:bg-paper">
+            <LifeBuoy className="size-5 text-ink-soft" aria-hidden />
+            {HELP_LABEL}
+          </a>
           <button onClick={() => signOut()} className="flex items-center gap-3 rounded-field px-3 py-3 text-left text-[0.9375rem] font-medium text-late hover:bg-late-soft">
             <LogOut className="size-5" aria-hidden />
             Sign out

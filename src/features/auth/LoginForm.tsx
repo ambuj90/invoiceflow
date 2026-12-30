@@ -57,7 +57,7 @@ export function LoginForm({ demoEnabled }: { demoEnabled: boolean }) {
           Create an account
         </Link>
       </p>
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (
           <p role="alert" className="rounded-field bg-late-soft px-3 py-2.5 text-sm text-late">
             {formError}
