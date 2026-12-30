@@ -160,7 +160,7 @@ All optional; leave a variable empty and that part stays off.
 - **Sign-up** asks for a WhatsApp number (optional) and permission to be contacted (never ticked by default). A number is stored only with permission, and is deleted when the person unticks the box in Settings.
 - **`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`**: a message to you for every new account.
 - **`OWNER_KEY`** (24+ characters): opens `/owner`, a private list of accounts with sign-up date and number of bills. Contact buttons appear only for people who agreed.
-- **`NEXT_PUBLIC_SUPPORT_WHATSAPP`**: the number behind "Stuck? WhatsApp us". Everyone can see it. Without it the button opens an email.
+- **`NEXT_PUBLIC_SUPPORT_WHATSAPP`**: the number behind "Stuck? WhatsApp us". Everyone can see it. Without it the number in `src/lib/site.ts` is used.
 
 ## Commands
 

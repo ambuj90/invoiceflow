@@ -30,6 +30,7 @@ describe("supportLink", () => {
   it("opens WhatsApp only with a usable number", () => {
     expect(supportLink("+919876543210")).toMatchObject({ whatsapp: true, href: expect.stringContaining("wa.me/919876543210?") });
     expect(supportLink("").whatsapp).toBe(false);
+    expect(supportLink().href).toContain("wa.me/918273727091?");
     expect(supportLink("123").href).toMatch(/^mailto:/);
   });
 });
