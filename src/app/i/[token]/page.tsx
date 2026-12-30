@@ -1,6 +1,7 @@
 "use client";
 
 import { use } from "react";
+import Link from "next/link";
 import useSWR from "swr";
 import { Download, Printer } from "lucide-react";
 import { fetcher, openPdf } from "@/lib/client/api";
@@ -69,10 +70,32 @@ export default function SharedInvoicePage({ params }: { params: Promise<{ token:
         ) : (
           <Skeleton className="aspect-[1/1.41] w-full" />
         )}
-        <p className="mt-6 flex items-center justify-center gap-2 text-xs text-ink-faint">
-          <LogoMark className="size-4" /> Sent with InvoiceFlow
-        </p>
+        {data && <MakeYourOwn hindi={data.currency === "INR"} />}
       </div>
     </main>
+  );
+}
+
+/** The customer often runs a business too. Hindi for rupee invoices, English for the rest. */
+function MakeYourOwn({ hindi }: { hindi: boolean }) {
+  return (
+    <aside className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-line bg-white px-5 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
+      <div className="flex items-center gap-3">
+        <LogoMark className="size-8 shrink-0" />
+        <div>
+          <p className="text-sm font-semibold" lang={hindi ? "hi" : undefined}>
+            {hindi ? "आपकी भी दुकान या काम है?" : "Do you send invoices too?"}
+          </p>
+          <p className="text-xs text-ink-soft">Sent with InvoiceFlow</p>
+        </div>
+      </div>
+      <Link
+        href="/?utm_source=shared_invoice"
+        lang={hindi ? "hi" : undefined}
+        className="inline-flex min-h-11 items-center rounded-lg border border-line-strong px-4 text-sm font-semibold text-brand-600 hover:bg-paper"
+      >
+        {hindi ? "आप भी मुफ्त bill बनाइए" : "Make yours free"}
+      </Link>
+    </aside>
   );
 }
