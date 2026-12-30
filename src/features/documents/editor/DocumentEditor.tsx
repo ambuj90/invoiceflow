@@ -26,6 +26,7 @@ import { FitPreview } from "./FitPreview";
 import { ItemsEditor, blankItem } from "./ItemsEditor";
 import { DesignPanel } from "./DesignPanel";
 import type { DocForm } from "./types";
+import { rememberDemoBill } from "@/lib/client/keep-bill";
 import { cn } from "@/lib/cn";
 
 type Kind = "invoice" | "estimate";
@@ -257,6 +258,7 @@ function EditorForm({
             ? await api<{ id: string; number: string }>(`/api/${kind}s/${id}`, { method: "PUT", body: payload })
             : await api<{ id: string; number: string }>(`/api/${kind}s`, { body: payload });
           toast(mode === "send" ? `${saved.number} saved and marked as sent` : id ? `${saved.number} saved` : `${saved.number} created`);
+          if (!id && kind === "invoice") rememberDemoBill(saved.id);
           router.push(`/${kind}s/${saved.id}`);
           router.refresh();
         } catch (err) {

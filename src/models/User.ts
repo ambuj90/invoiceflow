@@ -14,6 +14,10 @@ const userSchema = new Schema(
     failedLogins: { type: Number, default: 0, select: false },
     lockUntil: { type: Date, select: false },
     lastLoginAt: { type: Date },
+    /** Kept only when the person agreed to be contacted by the people who run InvoiceFlow. */
+    phone: { type: String, default: "", trim: true, maxlength: 20 },
+    contactOk: { type: Boolean, default: false },
+    contactOkAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

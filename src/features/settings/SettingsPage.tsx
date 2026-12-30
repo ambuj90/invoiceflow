@@ -17,6 +17,7 @@ import { Field, Input, Select, Textarea, TextField } from "@/components/ui/field
 import { PageHeader, Panel, Segmented, Skeleton } from "@/components/ui/misc";
 import { useUi } from "@/components/ui/toast";
 import { DesignPanel } from "@/features/documents/editor/DesignPanel";
+import { ContactPanel } from "./ContactPanel";
 
 type Tab = "business" | "invoicing" | "taxes" | "appearance";
 type BusinessValues = z.input<typeof businessSchema>;
@@ -60,7 +61,10 @@ export function SettingsPage() {
       ) : !data ? (
         <Skeleton className="h-96 w-full max-w-3xl" />
       ) : tab === "business" ? (
-        <BusinessForm data={data} onSaved={mutate} />
+        <>
+          <BusinessForm data={data} onSaved={mutate} />
+          <ContactPanel />
+        </>
       ) : (
         <DefaultsForm key={tab} tab={tab} data={data} onSaved={mutate} />
       )}

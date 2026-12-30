@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check, FileOutput, Link2, Percent, Wallet } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { supportLink } from "@/lib/support";
 import { ButtonLink } from "@/components/ui/button";
 import { DocumentPreview } from "@/features/documents/DocumentPreview";
 import { DemoButton } from "@/features/marketing/DemoButton";
@@ -108,7 +108,7 @@ export default function Home() {
           <Link href="/terms" className="hover:text-ink">
             Terms
           </Link>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">
+          <a href={supportLink().href} className="hover:text-ink">
             Contact
           </a>
         </nav>

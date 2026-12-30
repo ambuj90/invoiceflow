@@ -51,7 +51,7 @@ function ResetForm() {
     <>
       <h1 className="text-[1.75rem] font-semibold">Choose a new password</h1>
       <p className="mt-1 mb-8 text-sm text-ink-soft">You&apos;ll be signed out of every other device.</p>
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (
           <p role="alert" className="rounded-field bg-late-soft px-3 py-2.5 text-sm text-late">
             {formError}{" "}
