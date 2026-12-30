@@ -1,8 +1,9 @@
 /**
  * Fictional demo data, used by `npm run seed` and by the "Open the demo"
- * button the first time it is clicked. Every name, address, tax number and
+ * button, which gives every visitor a private copy. Every name, address, tax number and
  * figure here is invented.
  */
+import { randomBytes } from "node:crypto";
 import { Types } from "mongoose";
 import bcrypt from "bcryptjs";
 import { calculateDocument, type TaxRate } from "@/lib/calc";
@@ -22,9 +23,7 @@ import {
   User,
 } from "@/models";
 import { STARTER_TAX_RATES } from "./onboarding";
-import { DEMO_NAME, DEMO_EMAIL, DEMO_PASSWORD } from "./demo";
-
-const EMPTY_EMAIL = "fresh@invoiceflow.app";
+import { DEMO_NAME, DEMO_EMAIL, DEMO_PASSWORD, EMPTY_EMAIL, PRIVATE_DEMO_EMAIL } from "./demo";
 
 // Small deterministic random generator so every seed run produces the same data.
 let state = 20261205;
@@ -86,9 +85,6 @@ const PAYMENT_METHODS = ["bank_transfer", "upi", "upi", "card", "cheque", "cash"
  * Expects an open Mongoose connection. Other users are never touched.
  */
 export async function seedDemoData() {
-  state = 20261205;
-  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z");
-  const daysAgo = (n: number) => new Date(today.getTime() - n * DAY);
   await Promise.all([User, Business, BusinessSettings, Customer, Product, Invoice, InvoiceItem, Payment, Estimate, InvoiceTemplate, ActivityLog].map((m) => m.syncIndexes()));
 
   // Template catalogue
@@ -105,10 +101,7 @@ export async function seedDemoData() {
   for (const email of [DEMO_EMAIL, EMPTY_EMAIL]) {
     const old = await User.findOne({ email });
     if (!old) continue;
-    const b = old.business;
-    await Promise.all([Customer, Product, Invoice, InvoiceItem, Payment, Estimate, ActivityLog, BusinessSettings].map((m) => (m as typeof Customer).deleteMany({ business: b })));
-    await Business.deleteOne({ _id: b });
-    await User.deleteOne({ _id: old._id });
+    await removeAccount(old);
   }
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
@@ -120,16 +113,58 @@ export async function seedDemoData() {
   await freshBiz.save();
   await BusinessSettings.create({ business: freshBiz._id, taxRates: STARTER_TAX_RATES, defaultTaxRateId: "gst18", design: defaultDesign("modern") });
 
-  // Demo business
-  const business = await Business.create(BUSINESS);
-  const user = await User.create({ name: DEMO_NAME, email: DEMO_EMAIL, passwordHash, business: business._id });
+  const { counts } = await createSampleBusiness(DEMO_EMAIL, passwordHash);
+  return { ...counts, accounts: [DEMO_EMAIL, EMPTY_EMAIL] };
+}
+
+async function removeAccount(account: { _id: Types.ObjectId; business: Types.ObjectId }) {
+  const b = account.business;
+  await Promise.all([Customer, Product, Invoice, InvoiceItem, Payment, Estimate, ActivityLog, BusinessSettings].map((m) => (m as typeof Customer).deleteMany({ business: b })));
+  await Business.deleteOne({ _id: b });
+  await User.deleteOne({ _id: account._id });
+}
+
+const DEMO_HOURS = 24;
+const MAX_DEMOS = 150;
+
+/**
+ * Gives one visitor their own copy of the sample business. Copies older than
+ * a day are deleted here. Returns null when too many demos are open.
+ */
+export async function createPrivateDemo() {
+  const expired = await User.find({ email: PRIVATE_DEMO_EMAIL, createdAt: { $lt: new Date(Date.now() - DEMO_HOURS * 3_600_000) } })
+    .select("business")
+    .limit(20)
+    .lean();
+  await Promise.all(expired.map(removeAccount));
+  if ((await User.countDocuments({ email: PRIVATE_DEMO_EMAIL })) >= MAX_DEMOS) return null;
+  // Not a bcrypt hash, so nobody can sign in to a copy with a password.
+  const { user } = await createSampleBusiness(`demo-${randomBytes(8).toString("hex")}@invoiceflow.app`, "no-password");
+  return user;
+}
+
+async function createSampleBusiness(email: string, passwordHash: string) {
+  state = 20261205;
+  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z");
+  const daysAgo = (n: number) => new Date(today.getTime() - n * DAY);
+
+  const business = new Business(BUSINESS);
+  const user = new User({ name: DEMO_NAME, email, passwordHash, business: business._id });
   business.owner = user._id;
-  await business.save();
+  // The account goes first: if a later step fails, the daily clean-up still finds everything by it.
+  await Promise.all([business.save(), user.save()]);
+
+  // Collected in memory and written together, so opening the demo stays quick.
+  const allInvoices: InstanceType<typeof Invoice>[] = [];
+  const allEstimates: InstanceType<typeof Estimate>[] = [];
+  const allItems: object[] = [];
+  const allPayments: object[] = [];
+  const allActivity: object[] = [];
 
   const taxRates: TaxRate[] = STARTER_TAX_RATES;
   const paymentInfo = "HDFC Bank · Kestrel & Fig Studio Pvt Ltd\nA/c 50200012345678 · IFSC HDFC0001234\nUPI: kestrelfig@okhdfc";
   const terms = "Payment is due by the date above. Late payments attract interest at 1.5% per month. All artwork remains our property until paid in full.";
-  const settings = await BusinessSettings.create({
+  const settings = new BusinessSettings({
     business: business._id,
     defaultCurrency: "INR",
     defaultTaxRateId: "gst18",
@@ -233,7 +268,7 @@ export async function seedDemoData() {
     const usedRates = taxRates.filter((r) => items.some((i) => i.taxRateId === r.id));
     const templateId: TemplateId = pick(["modern", "modern", "classic", "professional", "corporate", "minimal"]);
 
-    const invoice = await Invoice.create({
+    const invoice = new Invoice({
       business: business._id,
       customer: c._id,
       number: `KF-${String(number++).padStart(4, "0")}`,
@@ -265,14 +300,12 @@ export async function seedDemoData() {
       amountDue: totals.grandTotal,
       createdAt: issueDate,
     });
-    await InvoiceItem.insertMany(
-      items.map((it, position) => ({ ...it, ...totals.lines[position], business: business._id, documentType: "invoice", document: invoice._id, position })),
-    );
+    allItems.push(...items.map((it, position) => ({ ...it, ...totals.lines[position], business: business._id, documentType: "invoice", document: invoice._id, position })));
 
     let paid = 0;
     if (plan === "paid" || plan === "partial") {
       paid = plan === "paid" ? totals.grandTotal : Math.round(totals.grandTotal * pick([0.3, 0.5, 0.6]));
-      await Payment.create({
+      allPayments.push({
         business: business._id,
         invoice: invoice._id,
         customer: c._id,
@@ -294,12 +327,12 @@ export async function seedDemoData() {
     if (base === "viewed") invoice.viewedAt = new Date(issueDate.getTime() + DAY);
     if (plan !== "draft" && plan !== "cancelled") invoice.shareToken = new Types.ObjectId().toHexString() + "x" + invoice.number.replace(/\W/g, "");
     if (invoice.status === "paid") invoice.paidAt = new Date(issueDate.getTime() + 10 * DAY);
-    await invoice.save();
+    allInvoices.push(invoice);
     invoiceIds.push(invoice._id);
 
-    await ActivityLog.create({ business: business._id, user: user._id, action: "invoice.created", entityType: "invoice", entityId: invoice._id, summary: `Created invoice ${invoice.number}`, createdAt: issueDate });
+    allActivity.push({ business: business._id, user: user._id, action: "invoice.created", entityType: "invoice", entityId: invoice._id, summary: `Created invoice ${invoice.number}`, createdAt: issueDate });
     if (paid > 0) {
-      await ActivityLog.create({ business: business._id, user: user._id, action: "payment.recorded", entityType: "invoice", entityId: invoice._id, summary: `Recorded a payment on ${invoice.number}`, createdAt: new Date(issueDate.getTime() + 8 * DAY) });
+      allActivity.push({ business: business._id, user: user._id, action: "payment.recorded", entityType: "invoice", entityId: invoice._id, summary: `Recorded a payment on ${invoice.number}`, createdAt: new Date(issueDate.getTime() + 8 * DAY) });
     }
   }
   settings.nextInvoiceNumber = number;
@@ -314,7 +347,7 @@ export async function seedDemoData() {
     const items = makeItems(c, 2 + Math.floor(rand() * 3));
     const totals = calculateDocument({ items }, taxRates);
     const issueDate = daysAgo(ago);
-    const estimate = await Estimate.create({
+    const estimate = new Estimate({
       business: business._id,
       customer: c._id,
       number: `KF-Q-${String(estNo++).padStart(4, "0")}`,
@@ -333,17 +366,21 @@ export async function seedDemoData() {
       convertedInvoice: status === "converted" ? invoiceIds[8] : undefined,
       createdAt: issueDate,
     });
-    await InvoiceItem.insertMany(items.map((it, position) => ({ ...it, ...totals.lines[position], business: business._id, documentType: "estimate", document: estimate._id, position })));
+    allEstimates.push(estimate);
+    allItems.push(...items.map((it, position) => ({ ...it, ...totals.lines[position], business: business._id, documentType: "estimate", document: estimate._id, position })));
   }
   settings.nextEstimateNumber = estNo;
-  await settings.save();
+  await Promise.all([
+    settings.save(),
+    Invoice.insertMany(allInvoices),
+    Estimate.insertMany(allEstimates),
+    InvoiceItem.insertMany(allItems),
+    Payment.insertMany(allPayments),
+    ActivityLog.insertMany(allActivity),
+  ]);
 
   return {
-    customers: customers.length,
-    products: products.length,
-    invoices: plans.length,
-    payments: paymentCount,
-    estimates: estimatePlans.length,
-    accounts: [DEMO_EMAIL, EMPTY_EMAIL],
+    user,
+    counts: { customers: customers.length, products: products.length, invoices: plans.length, payments: paymentCount, estimates: estimatePlans.length },
   };
 }

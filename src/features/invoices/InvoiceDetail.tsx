@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
-import { ArrowLeft, Ban, Copy, Download, Link2, Pencil, Printer, RotateCcw, Send, Trash2, Wallet } from "lucide-react";
+import { ArrowLeft, Ban, Copy, Download, Link2, Pencil, Printer, MessageCircle, RotateCcw, Send, Trash2, Wallet } from "lucide-react";
 import { api, ClientError, fetcher } from "@/lib/client/api";
 import type { FullDocument, PaymentRow, SettingsResponse } from "@/lib/client/types";
 import { buildDocumentView, formatDate } from "@/lib/document-view";
@@ -108,6 +108,11 @@ export function InvoiceDetail({ id }: { id: string }) {
           {inv.status !== "cancelled" && (
             <Button variant={canPay ? "secondary" : "primary"} onClick={() => actions.send(inv)} icon={<Send className="size-4" />}>
               {inv.status === "draft" ? "Send" : "Send again"}
+            </Button>
+          )}
+          {inv.status !== "cancelled" && (
+            <Button variant="secondary" onClick={() => actions.whatsapp(inv)} icon={<MessageCircle className="size-4" />}>
+              WhatsApp
             </Button>
           )}
           <ButtonLink variant="secondary" href={`/invoices/${inv.id}/edit`} icon={<Pencil className="size-4" />}>

@@ -7,6 +7,7 @@ const productSchema = new Schema(
     sku: { type: String, default: "", trim: true },
     description: { type: String, default: "" },
     unit: { type: String, default: "" },
+    hsn: { type: String, default: "" },
     price: { type: Number, required: true, min: 0 },
     taxRateId: { type: String, default: "" },
     category: { type: String, default: "" },

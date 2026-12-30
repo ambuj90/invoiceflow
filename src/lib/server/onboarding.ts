@@ -2,12 +2,14 @@ import { Business, BusinessSettings, User } from "@/models";
 import { defaultDesign } from "@/lib/templates";
 import type { TaxRate } from "@/lib/calc";
 
-/** Starter tax list. Users can edit, rename or delete any of these. */
+/** Starter tax list, with the Indian GST slabs in force since 22 September 2025. Users can edit, rename or delete any of these. */
 export const STARTER_TAX_RATES: TaxRate[] = [
   { id: "gst5", name: "GST 5%", components: [{ name: "CGST", rate: 2.5 }, { name: "SGST", rate: 2.5 }] },
-  { id: "gst12", name: "GST 12%", components: [{ name: "CGST", rate: 6 }, { name: "SGST", rate: 6 }] },
   { id: "gst18", name: "GST 18%", components: [{ name: "CGST", rate: 9 }, { name: "SGST", rate: 9 }] },
+  { id: "gst40", name: "GST 40%", components: [{ name: "CGST", rate: 20 }, { name: "SGST", rate: 20 }] },
+  { id: "igst5", name: "IGST 5%", components: [{ name: "IGST", rate: 5 }] },
   { id: "igst18", name: "IGST 18%", components: [{ name: "IGST", rate: 18 }] },
+  { id: "igst40", name: "IGST 40%", components: [{ name: "IGST", rate: 40 }] },
   { id: "vat20", name: "VAT 20%", components: [{ name: "VAT", rate: 20 }] },
 ];
 

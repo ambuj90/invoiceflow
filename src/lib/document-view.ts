@@ -30,6 +30,7 @@ export interface DocumentSource {
     description?: string;
     quantity: number;
     unit?: string;
+    hsn?: string;
     unitPrice: number;
     discountType: DiscountType;
     discountValue: number;
@@ -65,6 +66,7 @@ export interface DocumentView {
     description: string;
     quantity: string;
     unit: string;
+    hsn: string;
     unitPrice: string;
     discount: string;
     tax: string;
@@ -110,6 +112,7 @@ export function buildDocumentView(src: DocumentSource): DocumentView {
       description: item.description ?? "",
       quantity: qty(item.quantity),
       unit: item.unit ?? "",
+      hsn: item.hsn ?? "",
       unitPrice: money(item.unitPrice),
       discount:
         line.discount > 0
@@ -194,3 +197,8 @@ export function onColor(hex: string): string {
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? "#111827" : "#ffffff";
 }
+
+const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/i;
+
+/** "GSTIN: …" for an Indian GST number, "Tax ID: …" for anything else. */
+export const taxIdLine = (taxId: string) => `${GSTIN.test(taxId.trim()) ? "GSTIN" : "Tax ID"}: ${taxId}`;

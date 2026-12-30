@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Check, FileOutput, Link2, Percent, Wallet } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/button";
 import { DocumentPreview } from "@/features/documents/DocumentPreview";
+import { DemoButton } from "@/features/marketing/DemoButton";
 import { sampleInvoiceView } from "@/features/marketing/sampleInvoice";
 
 const FEATURES = [
@@ -13,13 +15,13 @@ const FEATURES = [
   },
   {
     icon: Link2,
-    title: "Send a link, see when it's opened",
-    body: "Every invoice gets a private link with a PDF download. The status changes to Viewed when your customer opens it.",
+    title: "Send on WhatsApp, see when it's opened",
+    body: "Every invoice gets a private link with a PDF download. Share it on WhatsApp or email. The status changes to Viewed when your customer opens it.",
   },
   {
     icon: Wallet,
     title: "Payments that update the balance",
-    body: "Record UPI, bank transfer, cash or cheque. Part payments, balances and overdue reminders take care of themselves.",
+    body: "Record UPI, bank transfer, cash or cheque. Part payments, balances and overdue status update on their own.",
   },
   {
     icon: FileOutput,
@@ -53,9 +55,7 @@ export default function Home() {
             <ButtonLink href="/register" size="lg">
               Create your first invoice
             </ButtonLink>
-            <ButtonLink href="/login" variant="secondary" size="lg">
-              Open the demo
-            </ButtonLink>
+            <DemoButton />
           </div>
           <ul className="mt-8 space-y-2 text-sm text-ink-soft">
             {["Five invoice designs, each with your colour and logo", "INR, USD, EUR, GBP, AUD, CAD and more", "Vector PDFs that print cleanly, across as many pages as you need"].map((t) => (
@@ -101,6 +101,17 @@ export default function Home() {
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-faint sm:px-8">
         <Logo />
         <p>All names and figures shown are fictional.</p>
+        <nav className="flex gap-4" aria-label="Legal">
+          <Link href="/privacy" className="hover:text-ink">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:text-ink">
+            Terms
+          </Link>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">
+            Contact
+          </a>
+        </nav>
       </footer>
     </div>
   );

@@ -419,6 +419,11 @@ function EditorForm({
               currency={values.currency}
               defaultTaxRateId={settings.settings.defaultTaxRateId}
             />
+            {!values.from?.taxId?.trim() && totals.taxSummary.some((t) => /GST/i.test(t.name) && t.amount > 0) && (
+              <p role="note" className="mt-3 rounded-field bg-due-soft px-3 py-2.5 text-sm text-due">
+                This {kind} charges GST but has no GSTIN. Only a GST-registered business can charge GST. Add your GSTIN in Settings, or set Tax to none.
+              </p>
+            )}
             {(values.taxRates ?? []).length === 0 && (
               <p className="mt-3 text-xs text-ink-soft">
                 No taxes set up yet.{" "}

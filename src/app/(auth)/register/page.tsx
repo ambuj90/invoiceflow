@@ -55,6 +55,17 @@ export default function RegisterPage() {
         <Button type="submit" className="w-full justify-center" size="lg" loading={formState.isSubmitting}>
           Create account
         </Button>
+        <p className="text-xs text-ink-faint">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="underline hover:text-ink">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline hover:text-ink">
+            privacy page
+          </Link>
+          .
+        </p>
       </form>
     </>
   );

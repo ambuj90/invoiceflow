@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { onColor, tint, type DocumentView, type PartyView } from "@/lib/document-view";
+import { onColor, taxIdLine, tint, type DocumentView, type PartyView } from "@/lib/document-view";
 import { cn } from "@/lib/cn";
 
 const FONT_CLASS = { sans: "font-sans", serif: "font-[Georgia,'Times_New_Roman',serif]", mono: "font-mono" } as const;
@@ -11,7 +11,7 @@ function lines(p: PartyView, withAddress = true) {
     p.email,
     p.phone,
     p.website,
-    p.taxId ? `Tax ID: ${p.taxId}` : "",
+    p.taxId ? taxIdLine(p.taxId) : "",
     p.registrationNumber ? `Reg. no: ${p.registrationNumber}` : "",
   ].filter(Boolean) as string[];
 }
@@ -83,7 +83,7 @@ export function DocumentPreview({ view, className }: { view: DocumentView; class
           </p>
           {(view.from.taxId || view.from.registrationNumber) && (
             <p className="text-[11px] text-gray-500">
-              {[view.from.taxId && `Tax ID: ${view.from.taxId}`, view.from.registrationNumber && `Reg. no: ${view.from.registrationNumber}`].filter(Boolean).join("  ·  ")}
+              {[view.from.taxId && taxIdLine(view.from.taxId), view.from.registrationNumber && `Reg. no: ${view.from.registrationNumber}`].filter(Boolean).join("  ·  ")}
             </p>
           )}
           <div className="mt-4 h-0.5 self-stretch bg-(--doc-accent)" />
@@ -245,6 +245,7 @@ export function DocumentPreview({ view, className }: { view: DocumentView; class
                 <td className={cn(cellCls(i), "text-gray-400")}>{item.index}</td>
                 <td className={cellCls(i)}>
                   <p className="font-semibold">{item.name}</p>
+                  {item.hsn && <p className="text-[10.5px] text-gray-500">HSN/SAC: {item.hsn}</p>}
                   {view.columns.description && item.description && <p className="text-[10.5px] whitespace-pre-line text-gray-500">{item.description}</p>}
                 </td>
                 <td className={cn(cellCls(i), "num text-right whitespace-nowrap")}>

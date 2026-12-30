@@ -1,6 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
-import { onColor, tint, type DocumentView, type PartyView } from "@/lib/document-view";
+import { onColor, taxIdLine, tint, type DocumentView, type PartyView } from "@/lib/document-view";
 import { PDF_FONTS } from "./fonts";
 
 const INK = "#1f2937";
@@ -14,7 +14,7 @@ function partyLines(p: PartyView, withAddress = true): string[] {
     p.email ?? "",
     p.phone ?? "",
     p.website ?? "",
-    p.taxId ? `Tax ID: ${p.taxId}` : "",
+    p.taxId ? taxIdLine(p.taxId) : "",
     p.registrationNumber ? `Reg. no: ${p.registrationNumber}` : "",
   ].filter(Boolean);
 }
@@ -96,7 +96,7 @@ export function PdfDocument({ view }: { view: DocumentView }) {
           </Text>
           {(view.from.taxId || view.from.registrationNumber) && (
             <Text style={{ ...s.small, textAlign: "center" }}>
-              {[view.from.taxId && `Tax ID: ${view.from.taxId}`, view.from.registrationNumber && `Reg. no: ${view.from.registrationNumber}`].filter(Boolean).join("  ·  ")}
+              {[view.from.taxId && taxIdLine(view.from.taxId), view.from.registrationNumber && `Reg. no: ${view.from.registrationNumber}`].filter(Boolean).join("  ·  ")}
             </Text>
           )}
           <View style={{ height: 2, backgroundColor: color, alignSelf: "stretch", marginTop: 12 }} />
@@ -242,6 +242,7 @@ export function PdfDocument({ view }: { view: DocumentView }) {
           return (
             <View key={c.key} style={cellStyle(c)}>
               <Text style={s.strong}>{item.name}</Text>
+              {item.hsn ? <Text style={s.small}>HSN/SAC: {item.hsn}</Text> : null}
               {view.columns.description && item.description ? <Text style={s.small}>{item.description}</Text> : null}
             </View>
           );

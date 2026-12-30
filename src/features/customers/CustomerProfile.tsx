@@ -8,7 +8,7 @@ import { ArrowLeft, FileSignature, FileText, Mail, MapPin, Pencil, Phone, Plus, 
 import { api, ClientError, fetcher } from "@/lib/client/api";
 import type { CustomerRow, InvoiceListRow, EstimateListRow, PaymentRow, SettingsResponse } from "@/lib/client/types";
 import { formatMoney } from "@/lib/currency";
-import { formatDate } from "@/lib/document-view";
+import { formatDate, taxIdLine } from "@/lib/document-view";
 import { PAYMENT_METHOD_LABELS } from "@/lib/status";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
@@ -138,7 +138,7 @@ export function CustomerProfile({ id }: { id: string }) {
                 Ships to: {c.shippingAddress}
               </p>
             )}
-            {c.taxId && <p className="text-ink-soft">Tax ID: {c.taxId}</p>}
+            {c.taxId && <p className="text-ink-soft">{taxIdLine(c.taxId)}</p>}
             {c.notes && <p className="rounded-field bg-paper p-2.5 text-xs text-ink-soft">{c.notes}</p>}
             {!c.email && !c.phone && !c.billingAddress && <p className="text-ink-faint">No contact details yet.</p>}
           </Panel>

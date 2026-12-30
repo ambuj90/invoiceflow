@@ -12,6 +12,7 @@ const itemSchema = new Schema(
     description: { type: String, default: "" },
     quantity: { type: Number, required: true },
     unit: { type: String, default: "" },
+    hsn: { type: String, default: "" },
     unitPrice: { type: Number, required: true },
     discountType: { type: String, enum: ["percent", "amount"], default: "percent" },
     discountValue: { type: Number, default: 0 },
