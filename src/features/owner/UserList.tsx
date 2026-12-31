@@ -3,6 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 import type { UserRow } from "@/lib/server/user-list";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { OwnerLogout } from "./OwnerLogout";
+import { ResetLinkButton } from "./ResetLinkButton";
 
 const day = new Intl.DateTimeFormat("hi-IN-u-nu-latn", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const WEEK = 7 * 86_400_000;
@@ -58,6 +59,7 @@ export function UserList({ rows, total, openDemos, now }: { rows: UserRow[]; tot
                   <span className="rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink-soft">संपर्क की हाँ नहीं</span>
                 ) : (
                   <>
+                    {u.phone && <ResetLinkButton id={u.id} className={button} />}
                     {u.phone && (
                       <a href={whatsappUrl(hello(u), u.phone)} target="_blank" rel="noopener noreferrer" className={button}>
                         <MessageCircle className="size-4" aria-hidden /> WhatsApp

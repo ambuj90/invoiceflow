@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { taxIdLine } from "@/lib/document-view";
 import { isDemoEmail } from "@/lib/demo-email";
-import { lineItemSchema } from "@/lib/validation";
+import { lineItemSchema, resetLinkSchema } from "@/lib/validation";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 describe("whatsappUrl", () => {
@@ -35,5 +35,13 @@ describe("isDemoEmail", () => {
     expect(isDemoEmail("demo-0123456789abcdef@invoiceflow.app")).toBe(true);
     expect(isDemoEmail("demo-shop@invoiceflow.app")).toBe(false);
     expect(isDemoEmail(undefined)).toBe(false);
+  });
+});
+
+describe("resetLinkSchema", () => {
+  it("accepts only a record id", () => {
+    expect(resetLinkSchema.safeParse({ id: "6b369ccf34d164420fcb2964" }).success).toBe(true);
+    expect(resetLinkSchema.safeParse({ id: { $ne: null } }).success).toBe(false);
+    expect(resetLinkSchema.safeParse({}).success).toBe(false);
   });
 });
