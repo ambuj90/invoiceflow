@@ -10,6 +10,7 @@ import { loginSchema } from "@/lib/validation";
 import { api, ClientError } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 
 type Values = z.input<typeof loginSchema>;
 
@@ -65,7 +66,7 @@ export function LoginForm({ demoEnabled }: { demoEnabled: boolean }) {
         )}
         <TextField label="Email" type="email" autoComplete="email" error={formState.errors.email?.message} {...register("email")} />
         <div>
-          <TextField label="Password" type="password" autoComplete="current-password" error={formState.errors.password?.message} {...register("password")} />
+          <PasswordField label="Password" autoComplete="current-password" error={formState.errors.password?.message} {...register("password")} />
           <Link href="/forgot-password" className="mt-2 inline-block text-xs font-semibold text-brand-600 hover:underline">
             Forgot password?
           </Link>

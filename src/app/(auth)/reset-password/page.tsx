@@ -9,7 +9,7 @@ import { z } from "zod";
 import { passwordSchema } from "@/lib/validation";
 import { api, ClientError } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { useUi } from "@/components/ui/toast";
 
 const schema = z
@@ -60,8 +60,8 @@ function ResetForm() {
             </Link>
           </p>
         )}
-        <TextField label="New password" type="password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number." error={formState.errors.password?.message} {...register("password")} />
-        <TextField label="Confirm password" type="password" autoComplete="new-password" error={formState.errors.confirm?.message} {...register("confirm")} />
+        <PasswordField label="New password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number." error={formState.errors.password?.message} {...register("password")} />
+        <PasswordField label="Confirm password" autoComplete="new-password" error={formState.errors.confirm?.message} {...register("confirm")} />
         <Button type="submit" className="w-full justify-center" size="lg" loading={formState.isSubmitting}>
           Update password
         </Button>

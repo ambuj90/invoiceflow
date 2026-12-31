@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth/token";
 
 const APP_PATHS = ["/dashboard", "/invoices", "/estimates", "/customers", "/products", "/payments", "/settings"];
-const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/reset-password"];
+// Not /reset-password: someone with the demo open must still be able to use their link.
+const AUTH_PAGES = ["/login", "/register", "/forgot-password"];
 
 /**
  * Fast gate in front of the app: checks the session cookie's signature only.
@@ -35,6 +36,5 @@ export const config = {
     "/login",
     "/register",
     "/forgot-password",
-    "/reset-password",
   ],
 };

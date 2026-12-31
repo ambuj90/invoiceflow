@@ -10,6 +10,7 @@ import { registerSchema } from "@/lib/validation";
 import { api, ClientError } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { Checkbox, TextField } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { CONTACT_LABEL } from "@/lib/contact";
 import { hasKeptBill, saveKeptBill } from "@/lib/client/keep-bill";
 
@@ -62,7 +63,7 @@ export default function RegisterPage() {
         <TextField label="Your name" autoComplete="name" error={e.name?.message} {...register("name")} />
         <TextField label="Business name" autoComplete="organization" hint="Shown on your invoices. You can change it later." error={e.businessName?.message} {...register("businessName")} />
         <TextField label="Work email" type="email" autoComplete="email" error={e.email?.message} {...register("email")} />
-        <TextField label="Password" type="password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number." error={e.password?.message} {...register("password")} />
+        <PasswordField label="Password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number. Tap the eye to check it." error={e.password?.message} {...register("password")} />
         <TextField label="WhatsApp number" optional type="tel" autoComplete="tel" hint="Only if you want help from us. It isn't shown on your invoices." error={e.phone?.message} {...register("phone")} />
         <Checkbox className="items-start leading-snug [&>input]:mt-0.5 [&>input]:shrink-0" label={CONTACT_LABEL} {...register("contactOk")} />
         <Button type="submit" className="w-full justify-center" size="lg" loading={formState.isSubmitting}>

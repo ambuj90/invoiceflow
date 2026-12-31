@@ -5,12 +5,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
-import { MailCheck } from "lucide-react";
+import { MailCheck, MessageCircle } from "lucide-react";
 import { forgotSchema } from "@/lib/validation";
 import { api, ClientError } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { supportLink } from "@/lib/support";
 
 type Values = z.input<typeof forgotSchema>;
 
@@ -33,7 +34,15 @@ export default function ForgotPasswordPage() {
       <div>
         <h1 className="text-[1.75rem] font-semibold">Ask us to reset it</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          Automatic reset emails aren&apos;t set up yet. Write to{" "}
+          We can&apos;t email reset links yet. Message us and we&apos;ll send you a link to set a new password.
+        </p>
+        {supportLink().whatsapp && (
+          <a href={supportLink().href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center gap-2 rounded-field bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
+            <MessageCircle className="size-4" aria-hidden /> Ask on WhatsApp
+          </a>
+        )}
+        <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+          Or write to{" "}
           <a href={`mailto:${CONTACT_EMAIL}?subject=InvoiceFlow%20password%20reset`} className="font-semibold text-brand-600 underline">
             {CONTACT_EMAIL}
           </a>{" "}

@@ -72,6 +72,9 @@ export const resetSchema = z.object({
   password: passwordSchema,
 });
 
+/** Owner page: whose reset link to make. */
+export const resetLinkSchema = z.object({ id: objectId });
+
 /* ------------------------------- customers -------------------------------- */
 
 export const customerSchema = z.object({
